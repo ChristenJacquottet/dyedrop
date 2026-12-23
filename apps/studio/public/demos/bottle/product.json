@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "id": "bottle",
+  "name": "Studio Matte Bottle",
+  "category": "drinkware",
+  "gaussian_count": 43448,
+  "files": {
+    "splat": "splat.spz",
+    "splat_lite": "splat.lite.spz",
+    "parts": "parts.bin",
+    "parts_lite": "parts.lite.bin"
+  },
+  "up_axis": {
+    "min": 0.0,
+    "max": 1.6089
+  },
+  "parts": [
+    {
+      "id": "body",
+      "label": 0,
+      "name": "Body",
+      "locked": false,
+      "source": "auto",
+      "ref_oklab": [0.358503, 0.084283, 0.051936],
+      "gaussian_count": 19439
+    },
+    {
+      "id": "grip",
+      "label": 1,
+      "name": "Grip Sleeve",
+      "locked": false,
+      "source": "auto",
+      "ref_oklab": [0.199545, -0.000117, -0.004614],
+      "gaussian_count": 9851
+    },
+    {
+      "id": "collar",
+      "label": 2,
+      "name": "Collar",
+      "locked": false,
+      "source": "auto",
+      "ref_oklab": [0.539762, -0.000279, -0.002891],
+      "gaussian_count": 1845
+    },
+    {
+      "id": "cap",
+      "label": 3,
+      "name": "Cap",
+      "locked": false,
+      "source": "auto",
+      "ref_oklab": [0.196478, 0.000709, -0.006131],
+      "gaussian_count": 10606
+    },
+    {
+      "id": "logo",
+      "label": 4,
+      "name": "Logo",
+      "locked": true,
+      "source": "auto",
+      "ref_oklab": [0.172879, 0.000972, -0.007578],
+      "gaussian_count": 1707
+    }
+  ],
+  "colorways": [
+    {
+      "id": "original",
+      "name": "Terracotta",
+      "is_original": true,
+      "is_concept": false,
+      "spec": {
+        "version": 1,
+        "parts": {}
+      },
+      "swatch_hex": "#C8452E"
+    },
+    {
+      "id": "cobalt",
+      "name": "Cobalt",
+      "is_original": false,
+      "is_concept": true,
+      "spec": {
+        "version": 1,
+        "parts": {
+          "body": {
+            "hex": "#1C4F8A"
+          },
+          "grip": {
+            "hex": "#14263D"
+          },
+          "cap": {
+            "hex": "#1A222C"
+          }
+        }
+      },
+      "swatch_hex": "#1C4F8A"
+    },
+    {
+      "id": "matcha",
+      "name": "Matcha",
+      "is_original": false,
+      "is_concept": true,
+      "spec": {
+        "version": 1,
+        "parts": {
+          "body": {
+            "hex": "#6A8D57"
+          },
+          "grip": {
+            "hex": "#3A4E31"
+          },
+          "cap": {
+            "hex": "#EDE9DE"
+          }
+        }
+      },
+      "swatch_hex": "#6A8D57"
+    },
+    {
+      "id": "glacier",
+      "name": "Glacier",
+      "is_original": false,
+      "is_concept": true,
+      "spec": {
+        "version": 1,
+        "parts": {
+          "body": {
+            "hex": "#7AB0D4"
+          },
+          "grip": {
+            "hex": "#3B566B"
+          },
+          "cap": {
+            "hex": "#F3F4F6"
+          }
+        }
+      },
+      "swatch_hex": "#7AB0D4"
+    },
+    {
+      "id": "sand",
+      "name": "Sand",
+      "is_original": false,
+      "is_concept": true,
+      "spec": {
+        "version": 1,
+        "parts": {
+          "body": {
+            "hex": "#D9CCB8"
+          },
+          "grip": {
+            "hex": "#9C8D78"
+          },
+          "cap": {
+            "hex": "#33312E"
+          }
+        }
+      },
+      "swatch_hex": "#D9CCB8"
+    },
+    {
+      "id": "obsidian",
+      "name": "Obsidian",
+      "is_original": false,
+      "is_concept": true,
+      "spec": {
+        "version": 1,
+        "parts": {
+          "body": {
+            "hex": "#24262B"
+          },
+          "grip": {
+            "hex": "#16171B"
+          },
+          "cap": {
+            "hex": "#C8452E"
+          }
+        }
+      },
+      "swatch_hex": "#24262B"
+    }
+  ],
+  "source_kind": "procedural_3dgs_demo",
+  "sh_degree": 0,
+  "decimation_method": "scale_proxy_decimation_v1",
+  "lite_gaussian_count": 18000
+}

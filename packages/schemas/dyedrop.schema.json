@@ -1,0 +1,562 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dyedrop.dev/schemas/dyedrop.schema.json",
+  "title": "Dyedrop contracts",
+  "description": "Every document that crosses a boundary between the studio, the worker, the bench and the watch page. Edit here, then run `just codegen`.",
+  "$defs": {
+    "PartEdit": {
+      "title": "PartEdit",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hex"],
+      "properties": {
+        "hex": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "lightness": {
+          "description": "match: take the target's lightness and keep shading. keep: change hue and chroma only.",
+          "type": "string",
+          "enum": ["match", "keep"],
+          "default": "match"
+        }
+      }
+    },
+    "ColorwaySpec": {
+      "title": "ColorwaySpec",
+      "description": "SPEC §11.2. Parts not listed keep their original color. Locked parts may not appear.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "parts"],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "parts": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/PartEdit"
+          }
+        }
+      }
+    },
+    "Colorway": {
+      "title": "Colorway",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "is_original", "is_concept", "spec", "swatch_hex"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "is_original": {
+          "type": "boolean"
+        },
+        "is_concept": {
+          "type": "boolean"
+        },
+        "spec": {
+          "$ref": "#/$defs/ColorwaySpec"
+        },
+        "swatch_hex": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        }
+      }
+    },
+    "ScenePart": {
+      "title": "ScenePart",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "name", "locked", "ref_oklab", "gaussian_count"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "description": "Index into the per-Gaussian label array. 0 is Body.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "string",
+          "enum": ["auto", "user"],
+          "default": "auto"
+        },
+        "ref_oklab": {
+          "description": "Reference color, SPEC §11.3.",
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "gaussian_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "Product": {
+      "title": "Product",
+      "description": "product.json: the manifest of a product bundle (SPEC §8.2). Paths are relative to the bundle directory.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "name", "category", "gaussian_count", "files", "parts", "colorways"],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "footwear",
+            "bag",
+            "apparel_accessory",
+            "drinkware",
+            "homeware",
+            "electronics_accessory",
+            "other"
+          ]
+        },
+        "gaussian_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "files": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["splat", "parts"],
+          "properties": {
+            "splat": {
+              "description": "Full or desktop splat (.spz or .ply).",
+              "type": "string"
+            },
+            "splat_lite": {
+              "description": "Mobile splat.",
+              "type": "string"
+            },
+            "parts": {
+              "description": "DDPL part labels for `splat`.",
+              "type": "string"
+            },
+            "parts_lite": {
+              "type": "string"
+            },
+            "thumbnail": {
+              "type": "string"
+            }
+          }
+        },
+        "up_axis": {
+          "description": "Height range of the product along +y in splat units, for the dye sweep.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["min", "max"],
+          "properties": {
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            }
+          }
+        },
+        "coverage": {
+          "description": "Camera angles the capture covered, in degrees (SPEC §10.2.5).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "azimuth_deg": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 360
+            },
+            "elevation_min_deg": {
+              "type": "number"
+            },
+            "elevation_max_deg": {
+              "type": "number"
+            }
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^W_[A-Z_]+$"
+          }
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ScenePart"
+          }
+        },
+        "colorways": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Colorway"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "RenderSpec": {
+      "title": "RenderSpec",
+      "description": "SPEC §12.1.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "kind", "preset", "aspect", "colorway_ids", "background", "resolution"],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["video", "stills"]
+        },
+        "preset": {
+          "type": "string",
+          "enum": ["turntable", "hero_push", "swoop", "dye_cycle", "grid", "stills"]
+        },
+        "aspect": {
+          "type": "string",
+          "enum": ["9:16", "1:1", "4:5", "16:9"]
+        },
+        "colorway_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 9
+        },
+        "background": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["solid", "gradient", "studio", "transparent"]
+            },
+            "auto_from_colorway": {
+              "type": "boolean",
+              "default": true
+            },
+            "colors": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              "maxItems": 2
+            }
+          }
+        },
+        "shadow": {
+          "type": "boolean",
+          "default": true
+        },
+        "resolution": {
+          "type": "string",
+          "enum": ["720p", "1080p", "4k"]
+        }
+      }
+    },
+    "WatchEvent": {
+      "title": "WatchEvent",
+      "description": "One line of .watch/events.jsonl; local progress and explicitly labeled measurements.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ts", "task", "kind"],
+      "properties": {
+        "ts": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "task": {
+          "description": "Task id such as s-01, or `-` for repo-wide tools.",
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "start",
+            "progress",
+            "metric",
+            "artifact",
+            "question",
+            "blocked",
+            "resolved",
+            "done",
+            "check"
+          ]
+        },
+        "msg": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "run": {
+          "description": "Name of a training or benchmark run (kind metric).",
+          "type": "string"
+        },
+        "step": {
+          "type": "number"
+        },
+        "values": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "path": {
+          "description": "Artifact path relative to .watch/artifacts/.",
+          "type": "string"
+        },
+        "ok": {
+          "description": "Result of a check (kind check).",
+          "type": "boolean"
+        },
+        "sample": {
+          "type": "boolean",
+          "default": false,
+          "description": "Sample records must be excluded from measured charts and acceptance evidence."
+        }
+      }
+    },
+    "QualityProfile": {
+      "title": "QualityProfile",
+      "type": "string",
+      "enum": ["draft", "standard", "high"]
+    },
+    "ProcessCapturePayload": {
+      "title": "ProcessCapturePayload",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["video_key", "profile"],
+      "properties": {
+        "video_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "profile": {
+          "$ref": "#/$defs/QualityProfile"
+        }
+      }
+    },
+    "SegmentPayload": {
+      "title": "SegmentPayload",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["view", "points", "mode"],
+      "properties": {
+        "view": {
+          "title": "CameraView",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["matrix_world", "projection_matrix"],
+          "properties": {
+            "matrix_world": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 16,
+              "maxItems": 16
+            },
+            "projection_matrix": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 16,
+              "maxItems": 16
+            }
+          }
+        },
+        "points": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "title": "SegmentPoint",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["x", "y", "positive"],
+            "properties": {
+              "x": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "y": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "positive": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["new", "add", "subtract"]
+        },
+        "part_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "RenderPayload": {
+      "title": "RenderPayload",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["render_id", "spec"],
+      "properties": {
+        "render_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "spec": {
+          "$ref": "#/$defs/RenderSpec"
+        }
+      }
+    },
+    "PublishPayload": {
+      "title": "PublishPayload",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["drop_id"],
+      "properties": {
+        "drop_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "CaptureJob": {
+      "title": "CaptureJob",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "queue", "required_profile", "payload"],
+      "properties": {
+        "type": {
+          "const": "process_capture"
+        },
+        "queue": {
+          "const": "batch"
+        },
+        "required_profile": {
+          "$ref": "#/$defs/QualityProfile"
+        },
+        "payload": {
+          "$ref": "#/$defs/ProcessCapturePayload"
+        }
+      }
+    },
+    "SegmentJob": {
+      "title": "SegmentJob",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "queue", "required_profile", "payload"],
+      "properties": {
+        "type": {
+          "const": "segment_part"
+        },
+        "queue": {
+          "const": "interactive"
+        },
+        "required_profile": {
+          "$ref": "#/$defs/QualityProfile"
+        },
+        "payload": {
+          "$ref": "#/$defs/SegmentPayload"
+        }
+      }
+    },
+    "RenderJob": {
+      "title": "RenderJob",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "queue", "required_profile", "payload"],
+      "properties": {
+        "type": {
+          "const": "render"
+        },
+        "queue": {
+          "const": "batch"
+        },
+        "required_profile": {
+          "$ref": "#/$defs/QualityProfile"
+        },
+        "payload": {
+          "$ref": "#/$defs/RenderPayload"
+        }
+      }
+    },
+    "PublishJob": {
+      "title": "PublishJob",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "queue", "required_profile", "payload"],
+      "properties": {
+        "type": {
+          "const": "publish"
+        },
+        "queue": {
+          "const": "batch"
+        },
+        "required_profile": {
+          "$ref": "#/$defs/QualityProfile"
+        },
+        "payload": {
+          "$ref": "#/$defs/PublishPayload"
+        }
+      }
+    },
+    "JobSubmission": {
+      "title": "JobSubmission",
+      "description": "Validate profile agreement for capture and source-model compatibility at enqueue as well as this structural union.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/CaptureJob"
+        },
+        {
+          "$ref": "#/$defs/SegmentJob"
+        },
+        {
+          "$ref": "#/$defs/RenderJob"
+        },
+        {
+          "$ref": "#/$defs/PublishJob"
+        }
+      ]
+    }
+  }
+}

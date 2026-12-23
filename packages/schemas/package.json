@@ -1,0 +1,20 @@
+{
+  "name": "@dyedrop/schemas",
+  "version": "0.0.0",
+  "description": "Shared contracts: JSON Schema, generated TypeScript types, error codes and parity fixtures.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema.json": "./dyedrop.schema.json",
+    "./error-codes.json": "./error-codes.json"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "ajv": "8.17.1",
+    "ajv-formats": "3.0.1"
+  }
+}

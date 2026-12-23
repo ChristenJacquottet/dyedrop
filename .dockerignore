@@ -1,0 +1,14 @@
+.git
+.claude
+.watch
+.env*
+**/node_modules
+**/.venv
+**/__pycache__
+**/.next
+**/dist
+**/*.mp4
+**/*.mov
+**/*.ply
+**/*.pt
+**/*.safetensors

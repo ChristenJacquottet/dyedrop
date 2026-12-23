@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "products": [
+    {
+      "id": "sneaker",
+      "name": "Trail Runner",
+      "category": "footwear",
+      "source_kind": "procedural_3dgs_demo",
+      "gaussian_count": 53772,
+      "lite_gaussian_count": 22000,
+      "spz_bytes": 493897,
+      "spz_lite_bytes": 215504,
+      "parts_bytes": 114278,
+      "parts_lite_bytes": 46762,
+      "manifest": "sneaker/product.json"
+    },
+    {
+      "id": "bottle",
+      "name": "Studio Matte Bottle",
+      "category": "drinkware",
+      "source_kind": "procedural_3dgs_demo",
+      "gaussian_count": 43448,
+      "lite_gaussian_count": 18000,
+      "spz_bytes": 404310,
+      "spz_lite_bytes": 178745,
+      "parts_bytes": 92339,
+      "parts_lite_bytes": 38262,
+      "manifest": "bottle/product.json"
+    }
+  ]
+}

@@ -1,0 +1,237 @@
+{
+  "version": 1,
+  "id": "sneaker",
+  "name": "Trail Runner",
+  "category": "footwear",
+  "gaussian_count": 53772,
+  "files": {
+    "splat": "splat.spz",
+    "splat_lite": "splat.lite.spz",
+    "parts": "parts.bin",
+    "parts_lite": "parts.lite.bin"
+  },
+  "up_axis": {
+    "min": 0.0,
+    "max": 0.8299
+  },
+  "parts": [
+    {
+      "id": "upper",
+      "label": 0,
+      "name": "Upper",
+      "locked": false,
+      "source": "auto",
+      "ref_oklab": [0.424034, 0.103338, 0.065265],
+      "gaussian_count": 22869
+    },
+    {
+      "id": "midsole",
+      "label": 1,
+      "name": "Midsole",
+      "locked": false,
+      "source": "auto",
+      "ref_oklab": [0.592758, -0.000107, 0.005414],
+      "gaussian_count": 8721
+    },
+    {
+      "id": "outsole",
+      "label": 2,
+      "name": "Outsole",
+      "locked": false,
+      "source": "auto",
+      "ref_oklab": [0.232739, 0.01173, 0.01993],
+      "gaussian_count": 8559
+    },
+    {
+      "id": "laces",
+      "label": 3,
+      "name": "Laces",
+      "locked": false,
+      "source": "auto",
+      "ref_oklab": [0.768399, -0.00022, 0.008227],
+      "gaussian_count": 655
+    },
+    {
+      "id": "tongue",
+      "label": 4,
+      "name": "Tongue",
+      "locked": false,
+      "source": "auto",
+      "ref_oklab": [0.411249, 0.104042, 0.064869],
+      "gaussian_count": 1743
+    },
+    {
+      "id": "lining",
+      "label": 5,
+      "name": "Lining",
+      "locked": false,
+      "source": "auto",
+      "ref_oklab": [0.180289, 0.000784, -0.0024],
+      "gaussian_count": 8018
+    },
+    {
+      "id": "logo",
+      "label": 6,
+      "name": "Logo",
+      "locked": true,
+      "source": "auto",
+      "ref_oklab": [0.182644, 0.001313, -0.008125],
+      "gaussian_count": 2283
+    },
+    {
+      "id": "heel-tab",
+      "label": 7,
+      "name": "Heel tab",
+      "locked": false,
+      "source": "auto",
+      "ref_oklab": [0.219597, 0.002311, -0.004216],
+      "gaussian_count": 924
+    }
+  ],
+  "colorways": [
+    {
+      "id": "original",
+      "name": "Terracotta",
+      "is_original": true,
+      "is_concept": false,
+      "spec": {
+        "version": 1,
+        "parts": {}
+      },
+      "swatch_hex": "#C8452E"
+    },
+    {
+      "id": "cobalt",
+      "name": "Cobalt",
+      "is_original": false,
+      "is_concept": true,
+      "spec": {
+        "version": 1,
+        "parts": {
+          "upper": {
+            "hex": "#1F5696"
+          },
+          "tongue": {
+            "hex": "#174278"
+          },
+          "outsole": {
+            "hex": "#1C2938"
+          },
+          "heel-tab": {
+            "hex": "#F2F2EF"
+          }
+        }
+      },
+      "swatch_hex": "#1F5696"
+    },
+    {
+      "id": "volt",
+      "name": "Volt",
+      "is_original": false,
+      "is_concept": true,
+      "spec": {
+        "version": 1,
+        "parts": {
+          "upper": {
+            "hex": "#C6F135"
+          },
+          "tongue": {
+            "hex": "#A7CF1C"
+          },
+          "midsole": {
+            "hex": "#FFFFFF"
+          },
+          "outsole": {
+            "hex": "#28292D"
+          },
+          "laces": {
+            "hex": "#18191C"
+          }
+        }
+      },
+      "swatch_hex": "#C6F135"
+    },
+    {
+      "id": "moss",
+      "name": "Moss",
+      "is_original": false,
+      "is_concept": true,
+      "spec": {
+        "version": 1,
+        "parts": {
+          "upper": {
+            "hex": "#56754B"
+          },
+          "tongue": {
+            "hex": "#445F3B"
+          },
+          "midsole": {
+            "hex": "#E9E1CE"
+          },
+          "outsole": {
+            "hex": "#82552B"
+          }
+        }
+      },
+      "swatch_hex": "#56754B"
+    },
+    {
+      "id": "orchid",
+      "name": "Orchid",
+      "is_original": false,
+      "is_concept": true,
+      "spec": {
+        "version": 1,
+        "parts": {
+          "upper": {
+            "hex": "#8C58CE"
+          },
+          "tongue": {
+            "hex": "#7342B5"
+          },
+          "outsole": {
+            "hex": "#F0B4D5"
+          },
+          "laces": {
+            "hex": "#F8F2FF"
+          },
+          "heel-tab": {
+            "hex": "#F0B4D5"
+          }
+        }
+      },
+      "swatch_hex": "#8C58CE"
+    },
+    {
+      "id": "chalk",
+      "name": "Chalk",
+      "is_original": false,
+      "is_concept": true,
+      "spec": {
+        "version": 1,
+        "parts": {
+          "upper": {
+            "hex": "#EAE6DE"
+          },
+          "tongue": {
+            "hex": "#DCD7CC"
+          },
+          "outsole": {
+            "hex": "#CFC9BC"
+          },
+          "heel-tab": {
+            "hex": "#B8B1A2"
+          },
+          "lining": {
+            "hex": "#8C8983"
+          }
+        }
+      },
+      "swatch_hex": "#EAE6DE"
+    }
+  ],
+  "source_kind": "procedural_3dgs_demo",
+  "sh_degree": 0,
+  "decimation_method": "scale_proxy_decimation_v1",
+  "lite_gaussian_count": 22000
+}

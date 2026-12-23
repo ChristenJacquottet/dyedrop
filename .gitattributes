@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary
+packages/schemas/src/generated.ts linguist-generated
+services/worker/dyedrop_worker/contracts.py linguist-generated
+packages/schemas/fixtures/okshift-parity.v1.json linguist-generated
+pnpm-lock.yaml linguist-generated

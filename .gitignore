@@ -1,0 +1,43 @@
+# dependencies and build output
+node_modules/
+dist/
+.next/
+next-env.d.ts
+.mypy_cache/
+.vite/
+*.tsbuildinfo
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# local state shared by all worktrees: watch events, artifacts, run outputs
+.watch/
+.claude/
+runs/
+out/
+
+# secrets
+.env
+.env.*
+!.env.example
+
+# captures, models and generated media never go in Git (AGENTS.md)
+# Bounded, rights-cleared zero-GPU studio demo assets under apps/studio/public/demos/
+# and README showcase GIFs under docs/assets/ are explicitly allowlisted in tools/guard.mjs.
+*.mp4
+*.mov
+*.ply
+*.spz
+!apps/studio/public/demos/**/*.spz
+*.splat
+*.ksplat
+*.sog
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+
+.DS_Store
+Thumbs.db

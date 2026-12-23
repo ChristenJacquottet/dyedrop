@@ -1,0 +1,13 @@
+# Application-only layer over the checked local, immutable-input GPU runtime.
+ARG RECONSTRUCTION_RUNTIME=dyedrop-reconstruction-runtime:m1
+FROM ${RECONSTRUCTION_RUNTIME}
+ARG RUNTIME_SOURCE
+ENV DYEDROP_RUNTIME_SOURCE=${RUNTIME_SOURCE}
+USER root
+WORKDIR /app
+COPY services/worker/pyproject.toml services/worker/uv.lock ./
+COPY services/worker/dyedrop_worker dyedrop_worker
+COPY services/worker/LICENSE LICENSE
+RUN uv pip install --python /app/.venv/bin/python --no-deps .
+USER worker
+CMD ["dyedrop-worker", "--help"]

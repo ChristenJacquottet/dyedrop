@@ -1,0 +1,15 @@
+name: Worker GPU acceptance
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  worker-container:
+    runs-on: [self-hosted, x64, gpu]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: node tools/install.mjs
+      - run: make dev
+      - run: pnpm exec just gpu
+      - if: always()
+        run: node tools/dev.mjs down

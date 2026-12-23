@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "name": "Trail Runner",
+  "category": "footwear",
+  "gaussian_count": 180000,
+  "files": { "splat": "splat.spz", "parts": "parts.bin" },
+  "up_axis": { "min": 0, "max": 0.82 },
+  "coverage": { "azimuth_deg": 360, "elevation_min_deg": 5, "elevation_max_deg": 50 },
+  "warnings": [],
+  "parts": [
+    { "id": "body", "label": 0, "name": "Body", "locked": false, "ref_oklab": [0.6, 0, 0], "gaussian_count": 1000 },
+    { "id": "upper", "label": 1, "name": "Upper", "locked": false, "ref_oklab": [0.62, 0.15, 0.08], "gaussian_count": 90000 },
+    { "id": "logo", "label": 2, "name": "Logo", "locked": true, "ref_oklab": [0.2, 0, 0], "gaussian_count": 3000 }
+  ],
+  "colorways": [
+    {
+      "id": "original",
+      "name": "Original",
+      "is_original": true,
+      "is_concept": false,
+      "spec": { "version": 1, "parts": {} },
+      "swatch_hex": "#C8452E"
+    },
+    {
+      "id": "ocean",
+      "name": "Ocean",
+      "is_original": false,
+      "is_concept": true,
+      "spec": { "version": 1, "parts": { "upper": { "hex": "#1C4E80" } } },
+      "swatch_hex": "#1C4E80"
+    }
+  ]
+}

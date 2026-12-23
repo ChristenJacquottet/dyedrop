@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Dyedrop watch</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --cyc: #dcdddf; --paper: #f7f7f6; --ink: #000; --graphite: #5c5f66; --rule: #c4c6ca; --alert: #c8102e;
+        font: 14px/1.45 Archivo, system-ui, sans-serif; color: var(--ink);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root { --cyc: #2a2b2e; --paper: #202124; --ink: #fff; --graphite: #a3a6ad; --rule: #3a3c40; --alert: #ff5a6e; }
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--cyc); }
+      main { max-width: 1240px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+      header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; }
+      h1 { margin: 0; font-size: 28px; font-weight: 600; font-stretch: 125%; letter-spacing: -0.01em; flex: 1 0 100%; }
+      h2 { margin: 0 0 12px; font-size: 16px; font-weight: 600; }
+      h3 { margin: 0 0 4px; font-size: 14px; font-weight: 500; }
+      section { background: var(--paper); border-radius: 4px; padding: 16px; min-width: 0; }
+      .quiet { color: var(--graphite); }
+      .num { font-variant-numeric: tabular-nums; }
+      a { color: inherit; text-underline-offset: 2px; }
+      .button { display: inline-block; padding: 8px 14px; border-radius: 4px; background: var(--ink); color: var(--paper); text-decoration: none; font-weight: 500; }
+      .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 16px; }
+      .tile b { display: block; font-size: 40px; font-weight: 600; font-stretch: 125%; line-height: 1.1; }
+      .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+      table { width: 100%; border-collapse: collapse; }
+      th { text-align: left; font-weight: 500; color: var(--graphite); font-size: 12px; }
+      th, td { padding: 6px 12px 6px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+      tr:last-child td { border-bottom: 0; }
+      .scroll { overflow-x: auto; }
+      .state { white-space: nowrap; }
+      .state::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border: 1.5px solid var(--ink); border-radius: 50%; }
+      .state.active::before { background: var(--ink); }
+      .state.done::before { background: var(--graphite); border-color: var(--graphite); }
+      .state.done, .state.waiting { color: var(--graphite); }
+      .state.waiting::before { border-style: dotted; border-color: var(--graphite); }
+      .state.needs::before, .fail::before { border-color: var(--alert); background: var(--alert); }
+      .needs-you { border: 2px solid var(--alert); }
+      .needs-you li { margin-bottom: 8px; }
+      ul.plain { list-style: none; margin: 0; padding: 0; }
+      .feed li { display: grid; grid-template-columns: 64px 52px 1fr; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--rule); }
+      .feed li:last-child { border-bottom: 0; }
+      .feed .msg { overflow-wrap: anywhere; }
+      .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+      .gallery figure { margin: 0; }
+      .gallery img, .gallery video { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; background: var(--cyc); display: block; }
+      .gallery figcaption { font-size: 12px; overflow-wrap: anywhere; }
+      .charts { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+      .chart { position: relative; }
+      .chart svg { display: block; width: 100%; height: 120px; overflow: visible; }
+      .chart .line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+      .chart .grid { stroke: var(--rule); stroke-width: 1; }
+      .chart .cross { stroke: var(--graphite); stroke-width: 1; }
+      .chart text { fill: var(--graphite); font-size: 11px; font-variant-numeric: tabular-nums; }
+      .tip { position: absolute; top: 0; padding: 2px 6px; background: var(--ink); color: var(--paper); border-radius: 4px; font-size: 12px; pointer-events: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+      details summary { cursor: pointer; font-weight: 500; }
+      pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.5 ui-monospace, Consolas, monospace; margin: 8px 0 0; }
+      iframe { width: 100%; height: 620px; border: 0; border-radius: 4px; margin-top: 12px; background: var(--cyc); }
+      :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+      .empty { color: var(--graphite); margin: 0; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Dyedrop watch</h1>
+        <span id="check" class="state"></span>
+        <span id="gpu" class="quiet num"></span>
+        <span id="updated" class="quiet num"></span>
+      </header>
+      <section id="needs" class="needs-you" hidden>
+        <h2>Needs you</h2>
+        <ul id="questions"></ul>
+      </section>
+      <section>
+        <div class="tiles" id="tiles"></div>
+      </section>
+      <section>
+        <h2>Live demo</h2>
+        <p id="demo-status" class="quiet"></p>
+        <a class="button" href="/demo/" target="_blank" rel="noopener">Open the studio</a>
+        <details id="demo-details">
+          <summary style="margin-top: 12px">Show it here</summary>
+          <div id="demo-frame"></div>
+        </details>
+      </section>
+      <section>
+        <h2>Tasks</h2>
+        <div class="scroll"><table id="tasks"></table></div>
+      </section>
+      <section id="runs-section">
+        <h2>Runs</h2>
+        <div id="runs"></div>
+      </section>
+      <section>
+        <h2>Artifacts</h2>
+        <div class="gallery" id="artifacts"></div>
+      </section>
+      <div class="cols">
+        <section>
+          <h2>Activity</h2>
+          <ul class="plain feed" id="events"></ul>
+        </section>
+        <section>
+          <h2>Branches</h2>
+          <div class="scroll"><table id="branches"></table></div>
+          <h2 style="margin-top: 20px">Main</h2>
+          <ul class="plain feed" id="commits"></ul>
+        </section>
+      </div>
+      <section>
+        <h2>Journals</h2>
+        <div id="journals"></div>
+      </section>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      /** Build an element. Everything shown comes from local reports, so text is always set as text. */
+      function el(tag, props = {}, ...children) {
+        const node = document.createElement(tag);
+        for (const [key, value] of Object.entries(props)) {
+          if (key === 'class') node.className = value;
+          else if (key === 'text') node.textContent = value;
+          else node.setAttribute(key, value);
+        }
+        for (const child of children) if (child != null) node.append(child);
+        return node;
+      }
+      const fill = (node, children, empty) => node.replaceChildren(...(children.length ? children : empty ? [el('p', { class: 'empty', text: empty })] : []));
+
+      function ago(iso) {
+        const seconds = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+        if (seconds < 90) return `${Math.round(seconds)} s`;
+        if (seconds < 5400) return `${Math.round(seconds / 60)} min`;
+        if (seconds < 129600) return `${Math.round(seconds / 3600)} h`;
+        return `${Math.round(seconds / 86400)} d`;
+      }
+      const short = (value) => (Math.abs(value) >= 1000 ? value.toFixed(0) : Math.abs(value) >= 10 ? value.toFixed(2) : value.toPrecision(3));
+
+      // One metric per chart, one series per chart: small multiples, never two scales on one plot.
+      function chart(name, points) {
+        const W = 260, H = 120, L = 4, R = 44, T = 8, B = 18;
+        const xs = points.map((p) => p[0]), ys = points.map((p) => p[1]);
+        const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+        const sx = (x) => L + ((x - x0) / (x1 - x0 || 1)) * (W - L - R);
+        const sy = (y) => T + (1 - (y - y0) / (y1 - y0 || 1)) * (H - T - B);
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+        svg.setAttribute('role', 'img');
+        const last = points[points.length - 1];
+        svg.setAttribute('aria-label', `${name}: ${short(last[1])} at step ${last[0]}, range ${short(y0)} to ${short(y1)}`);
+        const add = (tag, attrs, text) => {
+          const node = document.createElementNS(ns, tag);
+          for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+          if (text != null) node.textContent = text;
+          svg.append(node);
+          return node;
+        };
+        for (const y of [y0, y1]) {
+          add('line', { class: 'grid', x1: L, x2: W - R, y1: sy(y), y2: sy(y) });
+          add('text', { x: W - R + 6, y: sy(y) + 4 }, short(y));
+        }
+        add('text', { x: L, y: H - 4 }, String(x0));
+        add('text', { x: W - R, y: H - 4, 'text-anchor': 'end' }, String(x1));
+        add('path', { class: 'line', d: points.map((p, i) => `${i ? 'L' : 'M'}${sx(p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`).join('') });
+        const cross = add('line', { class: 'cross', y1: T, y2: H - B, visibility: 'hidden' });
+        const dot = add('circle', { r: 4, fill: 'var(--ink)', stroke: 'var(--paper)', 'stroke-width': 2, cx: sx(last[0]), cy: sy(last[1]) });
+        const tip = el('div', { class: 'tip', hidden: '' });
+        const box = el('div', { class: 'chart' }, el('h3', { text: `${name}  ` }, el('span', { class: 'quiet num', text: short(last[1]) })), svg, tip);
+        svg.addEventListener('pointermove', (event) => {
+          const rect = svg.getBoundingClientRect();
+          const x = x0 + (((event.clientX - rect.left) / rect.width) * W - L) / (W - L - R) * (x1 - x0);
+          let best = points[0];
+          for (const p of points) if (Math.abs(p[0] - x) < Math.abs(best[0] - x)) best = p;
+          cross.setAttribute('x1', sx(best[0])); cross.setAttribute('x2', sx(best[0])); cross.setAttribute('visibility', 'visible');
+          dot.setAttribute('cx', sx(best[0])); dot.setAttribute('cy', sy(best[1]));
+          tip.hidden = false;
+          tip.textContent = `step ${best[0]}: ${short(best[1])}`;
+          tip.style.left = `${Math.min(rect.width - 110, (sx(best[0]) / W) * rect.width + 8)}px`;
+        });
+        svg.addEventListener('pointerleave', () => {
+          cross.setAttribute('visibility', 'hidden');
+          dot.setAttribute('cx', sx(last[0])); dot.setAttribute('cy', sy(last[1]));
+          tip.hidden = true;
+        });
+        return box;
+      }
+
+      const open = new Set();
+      function render(state) {
+        $('updated').textContent = `${state.host} · main ${state.head} · updated ${new Date(state.generated).toLocaleTimeString()}`;
+        const check = state.check;
+        $('check').className = `state ${check ? (check.ok ? 'active' : 'fail') : 'waiting'}`;
+        $('check').textContent = check ? `Checks ${check.ok ? 'pass' : 'fail'} · ${ago(check.ts)} ago` : 'Checks not run yet';
+        $('gpu').textContent = state.gpus.map((g) => `${g.name.replace('NVIDIA GeForce ', '')} ${g.util}% · ${(g.used_mb / 1024).toFixed(1)}/${(g.total_mb / 1024).toFixed(0)} GB · ${g.temp_c}°C`).join('  |  ');
+
+        $('needs').hidden = state.questions.length === 0;
+        fill($('questions'), state.questions.map((q) => el('li', {}, el('strong', { text: `${q.task} ${q.kind === 'blocked' ? 'is blocked' : 'asks'}: ` }), q.msg ?? '', el('span', { class: 'quiet', text: `  ${ago(q.ts)} ago` }))));
+
+        const count = (s) => state.tasks.filter((t) => t.state === s).length;
+        fill($('tiles'), [['Active', count('active')], ['Ready', count('ready')], ['Waiting', count('waiting')], ['Needs you', count('needs you') + state.questions.length], ['Done', count('done')]].map(([label, n]) => el('div', { class: 'tile' }, el('b', { class: 'num', text: String(n) }), label)));
+
+        const demo = state.demo;
+        $('demo-status').textContent = demo.building ? 'Building the studio from main…' : demo.error ? `Build failed: ${demo.error}` : demo.available ? `The studio, built from main${demo.built_at ? ` ${ago(demo.built_at)} ago` : ''}. Tap a swatch to play the dye sweep.` : 'Not built yet. Run `just demo-build`.';
+
+        const order = { 'needs you': 0, active: 1, ready: 2, waiting: 3, done: 4 };
+        const tasks = [...state.tasks].sort((a, b) => order[a.state] - order[b.state] || a.id.localeCompare(b.id));
+        fill($('tasks'), [
+          el('tr', {}, ...['Task', 'Track', 'State', 'Latest'].map((h) => el('th', { text: h }))),
+          ...tasks.map((t) => el('tr', {},
+            el('td', {}, el('strong', { class: 'num', text: t.id }), ` ${t.title}`),
+            el('td', { class: 'quiet', text: `${t.track} · wave ${t.wave}` }),
+            el('td', {}, el('span', { class: `state ${t.state === 'needs you' ? 'needs' : t.state}`, text: t.state === 'waiting' ? `waiting on ${t.waiting.join(', ')}` : t.state })),
+            el('td', { class: 'quiet' }, t.last ? `${t.last.msg ?? t.last.kind} · ${ago(t.last.ts)} ago` : t.branch ?? ''),
+          )),
+        ]);
+
+        const runs = Object.entries(state.runs).sort((a, b) => (a[1].last < b[1].last ? 1 : -1));
+        $('runs-section').hidden = runs.length === 0;
+        fill($('runs'), runs.map(([name, run]) => el('div', { style: 'margin-bottom:16px' },
+          el('h3', {}, name, el('span', { class: 'quiet', text: `  ${run.task} · ${ago(run.last)} ago` })),
+          el('div', { class: 'charts' }, ...Object.entries(run.metrics).filter(([, pts]) => pts.length > 1).map(([key, pts]) => chart(key, pts))),
+        )));
+
+        fill($('artifacts'), state.artifacts.map((a) => {
+          const url = `/artifacts/${a.path.split('/').map(encodeURIComponent).join('/')}`;
+          const media = /\.(mp4|webm)$/i.test(a.path) ? el('video', { src: url, controls: '', muted: '', loop: '', preload: 'metadata' })
+            : /\.(png|jpe?g|webp|gif)$/i.test(a.path) ? el('a', { href: url, target: '_blank', rel: 'noopener' }, el('img', { src: url, loading: 'lazy', alt: a.path }))
+            : el('a', { href: url, target: '_blank', rel: 'noopener', text: 'Open file' });
+          return el('figure', {}, media, el('figcaption', {}, a.path, el('span', { class: 'quiet', text: ` · ${ago(new Date(a.modified).toISOString())} ago` })));
+        }), 'Nothing yet. Agents add renders, screenshots and reports with `just report artifact <file>`.');
+
+        fill($('events'), state.events.map((e) => el('li', {}, el('span', { class: 'quiet num', text: ago(e.ts) }), el('strong', { class: 'num', text: e.task }), el('span', { class: 'msg', text: `${e.kind}${e.msg ? `: ${e.msg}` : e.path ? `: ${e.path}` : ''}` }))), 'No activity yet.');
+        fill($('branches'), state.branches.length ? [el('tr', {}, ...['Branch', 'Ahead', 'Last commit'].map((h) => el('th', { text: h }))), ...state.branches.map((b) => el('tr', {}, el('td', { text: b.name }), el('td', { class: 'num', text: String(b.ahead) }), el('td', { class: 'quiet', text: `${b.subject} · ${ago(b.when)} ago` })))] : [], 'No task branches.');
+        fill($('commits'), state.commits.map((c) => el('li', {}, el('span', { class: 'quiet num', text: ago(c.when) }), el('span', { class: 'quiet num', text: c.hash }), el('span', { class: 'msg', text: c.subject }))));
+
+        fill($('journals'), Object.entries(state.journals).sort((a, b) => b[1].modified - a[1].modified).map(([id, j]) => {
+          const d = el('details', {}, el('summary', { text: `${id}  ·  ${ago(new Date(j.modified).toISOString())} ago` }), el('pre', { text: j.text }));
+          d.open = open.has(id);
+          d.addEventListener('toggle', () => (d.open ? open.add(id) : open.delete(id)));
+          return d;
+        }), 'No journals yet. Each task keeps one at journal/<task id>.md.');
+      }
+
+      $('demo-details').addEventListener('toggle', (event) => {
+        $('demo-frame').replaceChildren(...(event.target.open ? [el('iframe', { src: '/demo/', title: 'Dyedrop studio', loading: 'lazy' })] : []));
+      });
+
+      async function refresh() {
+        try {
+          render(await (await fetch('/api/state', { cache: 'no-store' })).json());
+        } catch {
+          $('updated').textContent = 'Can’t reach the watch server. Retrying.';
+        }
+      }
+      refresh();
+      setInterval(() => document.hidden || refresh(), 4000);
+    </script>
+  </body>
+</html>

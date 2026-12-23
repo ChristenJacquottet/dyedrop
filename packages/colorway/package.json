@@ -1,0 +1,17 @@
+{
+  "name": "@dyedrop/colorway",
+  "version": "0.0.0",
+  "description": "OKShift: shading-preserving recolor and dye sweep for Gaussian splats. Pure functions, no DOM.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@dyedrop/schemas": "workspace:*"
+  }
+}

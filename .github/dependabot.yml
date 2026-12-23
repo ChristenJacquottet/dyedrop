@@ -1,0 +1,23 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: uv
+    directory: /services/worker
+    schedule:
+      interval: weekly
+    ignore:
+      # Keep Linux CUDA reconstruction pins managed together in requirements.in/requirements.lock.
+      - dependency-name: "torch"
+      - dependency-name: "torchvision"
+      - dependency-name: "gsplat"
+      - dependency-name: "torchmetrics"
+  # Linux CUDA 12.8 reconstruction pins in services/worker/reconstruction/requirements.{in,lock}
+  # resolve against the PyTorch cu128 wheel index and are updated atomically with the Docker image,
+  # so Dependabot's default PyPI pip resolver is intentionally not configured for that directory.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

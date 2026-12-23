@@ -1,0 +1,7 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Next's optional sharp binaries link libvips (LGPL). M0 serves no optimized images.
+ignoredOptionalDependencies:
+  - sharp

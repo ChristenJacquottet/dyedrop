@@ -5,7 +5,7 @@ description = "Dyedrop worker: capture to product bundle, color engine, renders.
 license = "Apache-2.0"
 requires-python = ">=3.12,<3.13"
 dependencies = [
-  "boto3==1.44.0",
+  "boto3==1.45.5",
   "numpy>=2.0",
   "pg8000==1.31.6",
   "pillow==12.0.0",

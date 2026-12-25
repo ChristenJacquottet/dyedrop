@@ -8,7 +8,6 @@ Let someone recolor an object before asking them to understand Gaussian splats.
 
 [Desktop](desktop.webp) · [Phone](phone.webp) · [Trail runner](trail-runner.webp) · [Bottle](bottle.webp)
 
-
 ![Approved DyeDrop desktop view](desktop.webp)
 
 ## Design decisions
@@ -25,11 +24,21 @@ Use the existing Studio demo data for the bottle and sneaker and one shared defi
 
 ## Review checklist
 
-- [ ] Pick each object and change color. Rotate with drag and the keyboard. Toggle points and reset. Check the preview on a narrow phone and with reduced motion.
-- [ ] Open Studio from each selection, verify the product and color match, and test back navigation. Keep direct Studio access and existing links functional.
-- [ ] Try a local PLY or SPZ import and an unsupported file. Never imply an upload or reconstruction has occurred when it has not.
-- [ ] Check the approved desktop and phone views, keyboard focus, reduced motion and narrow layouts down to 320 px. Confirm links work on a fresh load and the console stays clean.
+- [x] Pick each object and change color. Rotate with drag and the keyboard. Toggle points and reset. Check the preview on a narrow phone and with reduced motion.
+- [x] Open Studio from each selection, verify the product and color match, and test back navigation. Keep direct Studio access and existing links functional.
+- [x] Try a local PLY or SPZ import and an unsupported file. Never imply an upload or reconstruction has occurred when it has not.
+- [x] Check the approved desktop and phone views, keyboard focus, reduced motion and narrow layouts down to 320 px. Confirm links work on a fresh load and the console stays clean.
+
+## Live source
+
+The page ships as the front door of the static site in `apps/studio`:
+
+- `src/landing/` holds the page, its styles and the 2D preview.
+- `src/scene/radio.ts` is the only definition of the radio. The preview and Studio both read it.
+- `src/links.ts` owns the links between the landing page and Studio, including older direct links.
+
+Run `pnpm --filter @dyedrop/studio dev` and open `http://127.0.0.1:8742/`. `just check` covers the link contract and the radio. `just browser` builds the site and checks it under `/dyedrop/` at 1440, 390 and 320 px.
 
 ## Source history
 
-The first commit adding this folder preserves the editable React study in `prototype/`. Use the history of this directory to recover that version if the components have moved into the product. The desktop and phone captures are the visual reference. The source study uses independent motion and browser controls where needed. Product navigation, sample generation and final hosting paths belong to the application.
+Commit [`c3fc938`](https://github.com/ChristenJacquottet/dyedrop/tree/c3fc938a3ebc1b0e3abfaf45db32a73785df6db1/docs/brainstorm/landing-page) preserves the original editable React study in `prototype/`. Its components have since moved into the live source above. The desktop and phone captures are the visual reference. The source study uses independent motion and browser controls where needed. Product navigation, sample generation and final hosting paths belong to the application.

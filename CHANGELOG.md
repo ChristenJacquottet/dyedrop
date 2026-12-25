@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Open the site on Object Studio: rotate, recolor and pull apart a pocket radio, sneaker or bottle, then open the same object and color in Studio. Existing `?product=`, `?drop=` and `?c=` links still open the viewer directly. The bare address now shows the landing page, so bookmark `?product=sneaker` to go straight to Studio.
+- Add the pocket radio to Studio and Share Drop. It is generated in the browser.
+- Ask for a local `.ply` or `.spz` when arriving from "Open your splat". Files stay in the browser, and a reload asks for the file again.
+- Keep the color named in a link on screen instead of auto-cycling away from it, and keep Terracotta in the address like every other color.
+- Fix the blank viewer after switching between Share Drop and Studio.
+- Ship the bundled libraries' license notices with the site as `licenses.md`.
 - Upgrade GitHub Pages actions to Node 24 SHA-pinned releases (`configure-pages@v6.0.0`, `upload-pages-artifact@v5.0.0`, `deploy-pages@v5.0.1`), enforce commit-message and identity attribution hygiene in `.github/workflows/check.yml`, and remove the incompatible PyPI Dependabot `pip` check for CUDA-pinned `/services/worker/reconstruction`.
 - Add Open Graph and Twitter summary card metadata with a 1280×640 social preview image to `@dyedrop/studio`, configure SwiftShader-safe CI browser verification with `/dyedrop/` subpath, `prefers-reduced-motion`, disabled-WebGL2 fallback, and FPS telemetry checks, and keep `.github/workflows/pages.yml` manual-only while the repository is private.
 - Recover off-center product captures whose frame midpoint lands on a flat floor or table patch by checking 3D relief above the ground plane and re-seeding SAM 2 from above-plane sparse geometry, while failing fast when no single 3D product is present.

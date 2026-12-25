@@ -86,7 +86,7 @@
       <section>
         <h2>Live demo</h2>
         <p id="demo-status" class="quiet"></p>
-        <a class="button" href="/demo/" target="_blank" rel="noopener">Open the studio</a>
+        <a class="button" href="/demo/?product=sneaker" target="_blank" rel="noopener">Open the studio</a>
         <details id="demo-details">
           <summary style="margin-top: 12px">Show it here</summary>
           <div id="demo-frame"></div>
@@ -252,7 +252,7 @@
       }
 
       $('demo-details').addEventListener('toggle', (event) => {
-        $('demo-frame').replaceChildren(...(event.target.open ? [el('iframe', { src: '/demo/', title: 'Dyedrop studio', loading: 'lazy' })] : []));
+        $('demo-frame').replaceChildren(...(event.target.open ? [el('iframe', { src: '/demo/?product=sneaker', title: 'Dyedrop studio', loading: 'lazy' })] : []));
       });
 
       async function refresh() {

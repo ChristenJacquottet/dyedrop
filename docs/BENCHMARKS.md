@@ -184,3 +184,15 @@ End-to-end normal-CLI preflight-to-reconstruction handoff was verified on `.watc
 1. Offline CPU preflight (`node tools/capture-preflight.mjs ... --out ...`) exited 0 in 30.100 s, keeping 120 sharp frames (`diagnostic_partial`) and writing `review.html` with the resumable `--reconstruct` command.
 2. Offline GPU follow-through (`node tools/capture-preflight.mjs ... --out ... --reconstruct`) exited 0 in 256.886 wall seconds via the OS-local Docker pipe. It verified and skipped completed `ingest` (0.000 s) and `frames` (0.000 s), then ran `masks` (23.781 s), `sfm` (126.290 s, 120/120 views at 0.596 px), `normalize` (31.785 s, keeping the centered bootstrap path; 12 A4 markers / 48 corners, 0.355 mm fit RMS, 0.174840 m radius), `train` (49.937 s) and `cleanup` (13.575 s, 47,827 Gaussians, runtime interior PSNR 29.466496 dB).
 3. Independent Blender ground-truth foreground evaluation (`evaluate-synthetic`) passed at **30.025477 dB** over 12 held-out views (SSIM 0.977074, LPIPS 0.034649, foreground precision/recall 0.942704 / 0.999977). `artifacts` passed with 0.0 parameter and RGB round-trip error; PLY SHA-256 `9b12ba37234b2c7b2d1dd10fe1f44d04e81e873e34f69a31e69da1c772258ba1`. Playwright headless Chromium rendered the preflight, failure and ready `review.html` pages at 1440×900 and 390×844 with zero page errors and zero broken images (`.watch/m1/followthrough-20261119/review-screenshots/`). Authentic sneaker footage on a physically measured A4 print remains open.
+
+### Pocket radio in Studio, 2026-12-24
+
+Production build served under `/dyedrop/`, headless desktop Chrome with GPU rendering on the development computer, 390×844 viewport, one run per row. CPU throttling is Chrome's emulation. No physical phone was measured.
+
+| Demo (tier)         | CPU throttle | Splats  | Load to first stats | Last recolor | Sweep per frame | Frame rate |
+| ------------------- | ------------ | ------- | ------------------- | ------------ | --------------- | ---------- |
+| Radio               | none         | 234,697 | 1.0 s               | 92.8 ms      | 2.9 ms          | 55 fps     |
+| Radio               | 4×           | 234,697 | 2.8 s               | 370.4 ms     | 10.8 ms         | 55 fps     |
+| Trail Runner (lite) | 4×           | 22,000  | 1.5 s               | 59.1 ms      | 1.4 ms          | 56 fps     |
+
+Each color change on the radio starts with a pause of about the recolor time. A lite tier would shorten it on phones.

@@ -1,8 +1,13 @@
 // Browser checks for the Object Studio landing page and its hand-off to Studio. Run through `just browser`.
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { expect } from '@playwright/test';
+import { expect as baseExpect } from '@playwright/test';
 import { ROOT } from './lib.mjs';
+
+// Without a GPU, each navigation waits for queued software-rendered frames, which takes tens of
+// seconds on a hosted runner. Allow for that there, and keep local failures quick.
+const WAIT_MS = process.env.CI ? 120_000 : 30_000;
+const expect = baseExpect.configure({ timeout: WAIT_MS });
 
 const SAMPLE_SPZ = join(ROOT, 'apps/studio/public/demos/bottle/splat.lite.spz');
 
@@ -60,7 +65,7 @@ async function openLanding(page, siteUrl) {
   await page.goto(siteUrl);
   await expect(page.getByRole('heading', { name: 'Any object. Any color.' })).toBeVisible();
   for (const { object } of CHOICES)
-    await expect(page.getByRole('button', { name: object, exact: true })).toBeEnabled({ timeout: 20_000 });
+    await expect(page.getByRole('button', { name: object, exact: true })).toBeEnabled();
   await page.evaluate(() => document.fonts.ready);
 }
 
@@ -68,7 +73,6 @@ async function expectSelected(page, { object, color }) {
   await expect(page.getByRole('button', { name: object, exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
-    { timeout: 20_000 },
   );
   await expect(page.getByRole('button', { name: color, exact: true })).toHaveAttribute(
     'aria-pressed',
@@ -79,7 +83,7 @@ async function expectSelected(page, { object, color }) {
 
 async function expectStudio(page, { product, tab, color, id }) {
   await expect(page.getByRole('button', { name: tab, exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('footer.foot')).toContainText(/[\d,]+ splats/, { timeout: 30_000 });
+  await expect(page.locator('footer.foot')).toContainText(/[\d,]+ splats/);
   // Read once. A retrying assertion would pass when auto-cycle happens to reach the color later.
   const shown = await page.locator('.rail [aria-pressed="true"] .label').textContent();
   assert.equal(shown, color, `Studio must open ${product} in ${color}`);
@@ -179,7 +183,7 @@ async function checkImport(page, siteUrl, output, name) {
     await expect(dialog.getByRole('alert')).toBeVisible();
   }
   await pick(SAMPLE_SPZ);
-  await expect(dialog).toBeHidden({ timeout: 45_000 });
+  await expect(dialog).toBeHidden();
   await expect(page.getByText('Imported 3DGS', { exact: true })).toBeVisible();
   await expect(page.locator('footer.foot')).toContainText('Imported splat.lite.spz');
 
@@ -187,11 +191,11 @@ async function checkImport(page, siteUrl, output, name) {
   await page.reload();
   await expect(dialog).toBeVisible();
   await pick({ name: 'three-colors.ply', mimeType: 'application/octet-stream', buffer: samplePly() });
-  await expect(page.locator('footer.foot')).toContainText('Imported three-colors.ply', { timeout: 45_000 });
+  await expect(page.locator('footer.foot')).toContainText('Imported three-colors.ply');
   await expect(page.locator('footer.foot')).toContainText('300 splats');
 
   await choose(page, 'Radio');
-  await expect(page.locator('aside.parts')).toContainText('Speaker and fittings', { timeout: 20_000 });
+  await expect(page.locator('aside.parts')).toContainText('Speaker and fittings');
   assert.equal(new URL(page.url()).searchParams.get('import'), null);
 }
 
@@ -199,6 +203,7 @@ async function checkImport(page, siteUrl, output, name) {
 async function inPage(browser, options, flow) {
   const context = await browser.newContext(options);
   const page = await context.newPage();
+  page.setDefaultTimeout(WAIT_MS);
   const log = watchPage(page);
   await flow(page, log);
   assert.deepEqual(log.problems, []);
@@ -219,15 +224,17 @@ async function checkFirstView(page, { siteUrl, output, name, log }) {
 }
 
 /** Independent flows for one screen size. */
-function viewportJobs({ browser, siteUrl, output, viewport }) {
+function viewportJobs({ browser, siteUrl, output, viewport, isCi }) {
   const options = { viewport, hasTouch: viewport.width < 768 };
   const name = String(viewport.width);
+  // The smallest window with Studio's desktop layout and full demo files is far cheaper to draw in software.
+  const handoff = isCi && viewport.width > 900 ? { viewport: { width: 900, height: 600 } } : options;
   return [
     () => inPage(browser, options, (page, log) => checkFirstView(page, { siteUrl, output, name, log })),
     () => inPage(browser, options, (page) => checkImport(page, siteUrl, output, name)),
     ...CHOICES.map(
       (choice) => () =>
-        inPage(browser, options, async (page) => {
+        inPage(browser, handoff, async (page) => {
           await openLanding(page, siteUrl);
           await checkHandoff(page, choice);
         }),
@@ -292,7 +299,7 @@ export async function checkLanding({ browser, siteUrl, output, isCi }) {
     { width: 390, height: 844 },
   ];
   const jobs = [
-    ...viewports.flatMap((viewport) => viewportJobs({ browser, siteUrl, output, viewport })),
+    ...viewports.flatMap((viewport) => viewportJobs({ browser, siteUrl, output, viewport, isCi })),
     () => checkNarrowAndReduced({ browser, siteUrl, output }),
     () => checkWithoutWebgl({ browser, siteUrl }),
     () => checkMissingDemo({ browser, siteUrl }),

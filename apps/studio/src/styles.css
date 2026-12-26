@@ -79,6 +79,17 @@ body {
   font-size: 16px;
 }
 
+a.wordmark {
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+a.wordmark:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .badge {
   font-size: 11px;
   font-weight: 500;
@@ -432,6 +443,51 @@ button.link {
 .figures {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.import-dialog {
+  width: min(420px, 90vw);
+  padding: 28px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.import-dialog::backdrop {
+  background: rgb(22 24 35 / 0.5);
+  backdrop-filter: blur(8px);
+}
+
+.import-dialog h2 {
+  margin: 0;
+  color: inherit;
+  font-size: 30px;
+  letter-spacing: -0.04em;
+}
+
+.import-dialog p {
+  margin: 14px 0 22px;
+}
+
+.import-dialog button {
+  width: 100%;
+  padding: 14px;
+  border-radius: 24px;
+}
+
+.import-dialog button.link {
+  margin-top: 6px;
+}
+
+.import-dialog [role="alert"],
+.import-dialog [role="status"] {
+  margin: 14px 0 0;
+}
+
+.import-dialog [role="alert"] {
+  color: var(--alert);
 }
 
 .drop-overlay {

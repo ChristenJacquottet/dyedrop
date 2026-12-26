@@ -1,44 +1,19 @@
 import { backdropHex, hexToOklab, oklabToSrgbGamutClipped, rgbToHex, swatchHex } from '@dyedrop/colorway';
 import { type Colorway, ERROR_CODES, type ScenePart } from '@dyedrop/schemas';
 import { type ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { DEMO_PRODUCTS, type DemoSlug, LANDING_HREF, readStudioQuery } from './links.js';
 import { buildSceneFromRawSplat } from './scene/autoCluster.js';
 import { buildDemoProduct } from './scene/demoProduct.js';
+import { buildRadioScene } from './scene/radio.js';
 import type { SplatScene } from './scene/types.js';
+import './styles.css';
+import { useReducedMotion } from './useReducedMotion.js';
 import { ColorwayPlayer, type PlayerStats } from './viewer/ColorwayPlayer.js';
 import { loadPrebakedDemo, parsePly, parseSpz } from './viewer/loaders.js';
 import { SparkSplatView } from './viewer/SparkSplatView.js';
 import { exportDyeCycleVideo, isVideoExportSupported, type VideoAspect } from './viewer/videoExport.js';
 
 const AUTO_CYCLE_MS = 3200;
-
-const DEMO_PRODUCTS = [
-  { id: 'sneaker', label: 'Trail Runner' },
-  { id: 'bottle', label: 'Matte Bottle' },
-] as const;
-
-type DemoSlug = (typeof DEMO_PRODUCTS)[number]['id'];
-
-function normalizeDemoSlug(raw: string | null): DemoSlug {
-  if (raw === 'bottle') return 'bottle';
-  return 'sneaker';
-}
-
-function readInitialQuery(): {
-  dropMode: boolean;
-  demoSlug: DemoSlug;
-  colorwayId: string | null;
-  forceLite: boolean;
-} {
-  const params = new URLSearchParams(window.location.search);
-  const dropParam = params.get('drop');
-  const productParam = params.get('product');
-  return {
-    dropMode: dropParam !== null,
-    demoSlug: normalizeDemoSlug(dropParam ?? productParam),
-    colorwayId: params.get('c') ?? params.get('colorway'),
-    forceLite: params.get('lite') === '1',
-  };
-}
 
 function partHex(part: ScenePart): string {
   const [L, a, b] = part.ref_oklab as [number, number, number];
@@ -56,15 +31,10 @@ function useDarkMode(): boolean {
   return dark;
 }
 
-function useReducedMotion(): boolean {
-  const query = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)'), []);
-  const [reduced, setReduced] = useState(query.matches);
-  useEffect(() => {
-    const onChange = () => setReduced(query.matches);
-    query.addEventListener('change', onChange);
-    return () => query.removeEventListener('change', onChange);
-  }, [query]);
-  return reduced;
+/** The radio is generated in the browser. The other demos download a pre-baked .spz + parts.bin. */
+async function loadDemo(slug: DemoSlug, preferLite: boolean): Promise<SplatScene> {
+  if (slug === 'radio') return buildRadioScene();
+  return loadPrebakedDemo(slug, { preferLite });
 }
 
 function buildFallbackScene(): SplatScene {
@@ -77,7 +47,7 @@ function buildFallbackScene(): SplatScene {
 }
 
 export function App() {
-  const initial = useMemo(() => readInitialQuery(), []);
+  const initial = useMemo(() => readStudioQuery(window.location.search), []);
   const dark = useDarkMode();
   const reducedMotion = useReducedMotion();
 
@@ -96,6 +66,8 @@ export function App() {
     fps: 0,
   });
 
+  const [askFile, setAskFile] = useState(initial.askFile);
+  const [openingFile, setOpeningFile] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
@@ -105,6 +77,7 @@ export function App() {
 
   const viewportRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const fileDialogRef = useRef<HTMLDialogElement>(null);
   const viewRef = useRef<SparkSplatView | null>(null);
   const playerRef = useRef<ColorwayPlayer | null>(null);
   const exportAbortRef = useRef<AbortController | null>(null);
@@ -119,7 +92,12 @@ export function App() {
     }, 2800);
   }, []);
 
-  // Load pre-baked procedural 3DGS demo (.spz + parts.bin) whenever selectedDemo changes.
+  useEffect(() => {
+    const dialog = fileDialogRef.current;
+    if (askFile && dialog && !dialog.open) dialog.showModal();
+  }, [askFile]);
+
+  // Load the bundled demo whenever selectedDemo changes.
   useEffect(() => {
     if (selectedDemo === 'imported') return;
     let cancelled = false;
@@ -127,7 +105,7 @@ export function App() {
     setLoadError(null);
     const preferLite = initial.forceLite || window.innerWidth <= 768;
 
-    loadPrebakedDemo(selectedDemo, { preferLite })
+    loadDemo(selectedDemo, preferLite)
       .catch(() => buildFallbackScene())
       .then((loaded) => {
         if (cancelled) return;
@@ -140,6 +118,8 @@ export function App() {
               (c) => c.id === requested || c.name.toLowerCase() === requested.toLowerCase(),
             )
           : undefined;
+        // Hold a linked colorway instead of cycling away from it.
+        if (match) setAutoCycle(false);
         setActiveId(match?.id ?? loaded.colorways[0]?.id ?? 'original');
         setLoading(false);
       });
@@ -164,11 +144,13 @@ export function App() {
       } else {
         url.searchParams.delete('product');
       }
-      if (activeId && activeId !== 'original') url.searchParams.set('c', activeId);
-      else url.searchParams.delete('c');
+      url.searchParams.set('c', activeId);
     }
+    // A local file can't be restored from a link, so a reload asks for it again.
+    if (!dropMode && (askFile || selectedDemo === 'imported')) url.searchParams.set('import', '1');
+    else url.searchParams.delete('import');
     window.history.replaceState(null, '', url.toString());
-  }, [dropMode, selectedDemo, activeId, scene]);
+  }, [dropMode, selectedDemo, activeId, scene, askFile]);
 
   const active = useMemo<Colorway | null>(() => {
     if (colorways.length === 0) return null;
@@ -249,11 +231,13 @@ export function App() {
       setLoading(true);
       setLoadError(null);
       setAutoCycle(false);
+      setOpeningFile(file.name);
       try {
         const buffer = await file.arrayBuffer();
         const raw = lower.endsWith('.spz') ? await parseSpz(buffer) : parsePly(buffer);
         const importedScene = buildSceneFromRawSplat(file.name, raw, 5);
         setSelectedDemo('imported');
+        setAskFile(false);
         setScene(importedScene);
         setColorways(importedScene.colorways);
         setActiveId(importedScene.colorways[0]?.id ?? 'original');
@@ -264,6 +248,7 @@ export function App() {
         setLoadError(err instanceof Error ? err.message : ERROR_CODES.E_SPLAT_INVALID.message);
       } finally {
         setLoading(false);
+        setOpeningFile(null);
       }
     },
     [showToast],
@@ -367,6 +352,7 @@ export function App() {
     url.searchParams.set('drop', selectedDemo === 'imported' ? 'sneaker' : selectedDemo);
     url.searchParams.set('c', activeId);
     url.searchParams.delete('product');
+    url.searchParams.delete('import');
     const href = url.toString();
     try {
       await navigator.clipboard.writeText(href);
@@ -441,7 +427,9 @@ export function App() {
       >
         <header className="drop-bar">
           <div className="drop-brand">
-            <span className="wordmark">Dyedrop</span>
+            <a className="wordmark" href={LANDING_HREF} aria-label="Back to DyeDrop">
+              ← DyeDrop
+            </a>
             <span className="badge">{badgeText}</span>
             <h1>{scene?.name ?? 'Loading…'}</h1>
           </div>
@@ -455,7 +443,8 @@ export function App() {
           </div>
         </header>
 
-        <main className="drop-stage">
+        {/* The shared key keeps the mounted viewer when Share Drop swaps the layout around it. */}
+        <main key="viewer" className="drop-stage">
           {webglError ? (
             <div className="fallback-card" role="alert">
               <h2>3D Viewer Unavailable</h2>
@@ -507,8 +496,33 @@ export function App() {
       style={{ ['--cyc' as string]: backdrop }}
       onPointerDown={() => setAutoCycle(false)}
     >
+      {askFile && (
+        <dialog
+          ref={fileDialogRef}
+          className="import-dialog"
+          aria-labelledby="import-dialog-title"
+          onClose={() => setAskFile(false)}
+        >
+          <h2 id="import-dialog-title">Bring your own object</h2>
+          <p>
+            Choose a 3D Gaussian splat (.ply or .spz), or drop it here. Studio groups similar colors so you
+            can recolor the scan. The file stays in your browser.
+          </p>
+          <button type="button" className="primary" onClick={() => fileInputRef.current?.click()}>
+            Choose a splat file
+          </button>
+          <button type="button" className="link" onClick={() => fileDialogRef.current?.close()}>
+            Explore the samples
+          </button>
+          {loadError && <p role="alert">{loadError}</p>}
+          {openingFile && <p role="status">Opening {openingFile}…</p>}
+        </dialog>
+      )}
+
       <header className="bar">
-        <span className="wordmark">Dyedrop</span>
+        <a className="wordmark" href={LANDING_HREF} aria-label="Back to DyeDrop">
+          ← DyeDrop
+        </a>
         <fieldset className="product-tabs" aria-label="Demo products">
           {DEMO_PRODUCTS.map((item) => (
             <button
@@ -588,7 +602,7 @@ export function App() {
         <p className="quiet">Locked parts keep their color in every colorway and dye sweep.</p>
       </aside>
 
-      <main className="stage">
+      <main key="viewer" className="stage">
         {webglError ? (
           <div className="fallback-card" role="alert">
             <h2>3D Viewer Unavailable</h2>

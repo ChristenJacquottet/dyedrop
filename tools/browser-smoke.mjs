@@ -1,27 +1,13 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { createReadStream, mkdirSync, statSync, writeFileSync } from 'node:fs';
-import { createServer as createHttpServer } from 'node:http';
+import { mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
-import { extname, join, normalize, resolve, sep } from 'node:path';
+import { join } from 'node:path';
 import { chromium, expect } from '@playwright/test';
+import { checkLanding } from './landing-checks.mjs';
 import { ROOT, run, watchDir } from './lib.mjs';
-
-const MIME_TYPES = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-  '.mjs': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.webp': 'image/webp',
-  '.svg': 'image/svg+xml',
-  '.wasm': 'application/wasm',
-  '.spz': 'application/octet-stream',
-  '.bin': 'application/octet-stream',
-};
+import { startSubpathServer } from './static-site.mjs';
 
 async function freePort(preferred = []) {
   for (const candidate of preferred) {
@@ -48,55 +34,6 @@ async function wait(url) {
     await new Promise((r) => setTimeout(r, 250));
   }
   throw Error(`Server failed to become available: ${url}`);
-}
-
-/** Serve built Studio assets strictly under `/dyedrop/` to mirror GitHub Pages subpath hosting. */
-function startSubpathServer(distDir, prefix, port) {
-  const base = resolve(distDir);
-  const server = createHttpServer((req, res) => {
-    let pathname;
-    try {
-      pathname = decodeURIComponent(new URL(req.url ?? '/', 'http://127.0.0.1').pathname);
-    } catch {
-      res.writeHead(400).end();
-      return;
-    }
-    if (pathname === prefix.slice(0, -1)) {
-      res.writeHead(302, { Location: prefix }).end();
-      return;
-    }
-    if (!pathname.startsWith(prefix)) {
-      res.writeHead(404, { 'Content-Type': 'text/plain' }).end('Not found');
-      return;
-    }
-    const rel = pathname.slice(prefix.length) || 'index.html';
-    const target = resolve(base, normalize(rel).replace(/^([/\\])+/, ''));
-    if (target !== base && !target.startsWith(base + sep)) {
-      res.writeHead(403).end();
-      return;
-    }
-    let stats;
-    try {
-      stats = statSync(target);
-    } catch {
-      stats = null;
-    }
-    if (!stats?.isFile()) {
-      res.writeHead(404, { 'Content-Type': 'text/plain' }).end('Not found');
-      return;
-    }
-    res.writeHead(200, {
-      'Content-Type': MIME_TYPES[extname(target).toLowerCase()] ?? 'application/octet-stream',
-      'Content-Length': stats.size,
-      'Cache-Control': 'no-store',
-    });
-    if (req.method === 'HEAD') res.end();
-    else createReadStream(target).pipe(res);
-  });
-  return new Promise((resolveServer, rejectServer) => {
-    server.once('error', rejectServer);
-    server.listen(port, '127.0.0.1', () => resolveServer(server));
-  });
 }
 
 async function captureViewport(page, filePath, isCi) {
@@ -152,10 +89,18 @@ const children = [
     [requireWeb.resolve('next/dist/bin/next'), 'start', '--hostname', '127.0.0.1', '--port', String(webPort)],
     { cwd: join(ROOT, 'apps/web'), stdio: 'ignore', env: { ...process.env, NEXT_TELEMETRY_DISABLED: '1' } },
   ),
-  spawn(process.execPath, ['tools/watch/server.mjs', '--port', String(watchPort), '--no-demo-build'], {
-    cwd: ROOT,
-    stdio: 'ignore',
-  }),
+  spawn(
+    process.execPath,
+    [
+      'tools/watch/server.mjs',
+      '--port',
+      String(watchPort),
+      '--no-demo-build',
+      '--demo-dir',
+      join(ROOT, 'apps/studio/dist'),
+    ],
+    { cwd: ROOT, stdio: 'ignore' },
+  ),
 ];
 const pagesServer = await startSubpathServer(join(ROOT, 'apps/studio/dist'), '/dyedrop/', pagesPort);
 
@@ -222,7 +167,7 @@ try {
     await captureViewport(page, join(output, `web-${viewport.width}.png`), isCi);
 
     // 2. Studio served under /dyedrop/ subpath (verifies GitHub Pages relative ./ base + zero 404s)
-    await page.goto(`http://127.0.0.1:${pagesPort}/dyedrop/`);
+    await page.goto(`http://127.0.0.1:${pagesPort}/dyedrop/?product=sneaker`);
     await expect(page.locator('canvas')).toBeVisible();
     await expect(page.getByText('Procedural 3DGS Demo', { exact: true })).toBeVisible();
     const expectedTier = isMobile ? 'lite .spz' : 'desktop .spz';
@@ -324,7 +269,7 @@ try {
   const reducedPage = await reducedCtx.newPage();
   const reducedErrors = [];
   reducedPage.on('pageerror', (e) => reducedErrors.push(e.message));
-  await reducedPage.goto(`http://127.0.0.1:${pagesPort}/dyedrop/`);
+  await reducedPage.goto(`http://127.0.0.1:${pagesPort}/dyedrop/?product=sneaker`);
   await expect(reducedPage.locator('footer.foot')).toContainText('desktop .spz', { timeout: 20_000 });
   const reducedCheck = await reducedPage.evaluate(() => ({
     matchesMedia: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -354,13 +299,21 @@ try {
   const noWebglPage = await noWebglCtx.newPage();
   const noWebglErrors = [];
   noWebglPage.on('pageerror', (e) => noWebglErrors.push(e.message));
-  await noWebglPage.goto(`http://127.0.0.1:${pagesPort}/dyedrop/`);
+  await noWebglPage.goto(`http://127.0.0.1:${pagesPort}/dyedrop/?product=sneaker`);
   await expect(noWebglPage.getByRole('alert')).toContainText('3D Viewer Unavailable', { timeout: 15_000 });
   await expect(noWebglPage.getByRole('alert')).toContainText('WebGL2 is required');
   await noWebglPage.goto(`http://127.0.0.1:${pagesPort}/dyedrop/?drop=sneaker&c=cobalt`);
   await expect(noWebglPage.getByRole('alert')).toContainText('3D Viewer Unavailable', { timeout: 15_000 });
   assert.deepEqual(noWebglErrors, []);
   await noWebglCtx.close();
+
+  // 8. Object Studio landing page: previews, hand-off to Studio, history and local import
+  const landing = await checkLanding({
+    browser,
+    siteUrl: `http://127.0.0.1:${pagesPort}/dyedrop/`,
+    output,
+    isCi,
+  });
 
   const summary = {
     date: new Date().toISOString(),
@@ -369,6 +322,7 @@ try {
     reducedMotion: { passed: true, transitionDuration: reducedCheck.transitionDuration },
     webglFallback: { passed: true, uncaughtErrors: 0 },
     results,
+    landing,
   };
   writeFileSync(join(output, 'results.json'), `${JSON.stringify(summary, null, 2)}\n`);
 
@@ -381,6 +335,9 @@ try {
   );
   console.log(
     'PASS browser: /dyedrop/ subpath (0 404s), desktop/mobile Spark 2.4.0 3DGS Studio, OG meta, reduced-motion, WebGL2 fallback, and Drop mode; zero page errors',
+  );
+  console.log(
+    'PASS landing: object, color, rotate and splat controls; exact Studio hand-off; Back/Forward; local .ply/.spz import with no upload; reduced motion; no-WebGL preview',
   );
 } finally {
   await browser?.close();

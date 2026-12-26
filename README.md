@@ -44,8 +44,9 @@ pnpm install
 pnpm --filter @dyedrop/studio dev
 ```
 
-Open **`http://127.0.0.1:8742`** in any WebGL2 browser:
+Open **`http://127.0.0.1:8742`**. The landing page lets you rotate and recolor a pocket radio, sneaker or bottle, and **Open Studio** carries the same object and color into the viewer. Go straight to Studio at `http://127.0.0.1:8742/?product=sneaker` in any WebGL2 browser:
 
+- **Recolor the pocket radio**, a procedural object generated in your browser (234,697 splats). Its timings are in [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 - **Switch between two bundled Procedural 3DGS Demos** (**Trail Runner** `482 KB` / `210 KB` mobile-lite `.spz`, and **Studio Matte Bottle** `395 KB` / `175 KB` mobile-lite `.spz`), measured at ~52–69 FPS in desktop Chrome on an RTX 4090 (both desktop and desktop-emulated mobile viewports — physical phone FPS is not yet measured) with ~1.6–4.0 ms live OKShift recoloring.
 - **Drag and drop your own `.ply` or `.spz`** (from Luma, Polycam, Scaniverse, Nerfstudio, or `gsplat`) straight into the viewport for instant experimental OKLab color grouping, part locking, recoloring, and dye sweeps.
 - **Test mobile-ready Drop Mode** at `http://127.0.0.1:8742/?drop=sneaker&c=cobalt` (or click **Share Drop**): auto-rotating 3DGS viewer, floating colorway pills, OKLab-tinted studio cyclorama, and live URL query sync.
@@ -120,7 +121,7 @@ See [docs/M1-ACCEPTANCE.md](docs/M1-ACCEPTANCE.md) and [docs/BENCHMARKS.md](docs
 
 We keep claims strictly tied to observed evidence:
 
-- **Bundled Studio demos** (`Trail Runner` and `Studio Matte Bottle`) are explicitly labeled **Procedural 3DGS Demo** assets so visitors can inspect real `.spz` loading, Spark 2.4.0 rendering, OKShift recoloring, and locked badges without filming a video. They are not real-camera reconstructions.
+- **Studio demos** (`Pocket radio`, `Trail Runner` and `Studio Matte Bottle`) are explicitly labeled **Procedural 3DGS Demo** assets so visitors can inspect real `.spz` loading, Spark 2.4.0 rendering, OKShift recoloring, and locked badges without filming a video. They are not real-camera reconstructions. The radio has no `.spz` file; its points are computed in the browser.
 - **Drag-and-drop `.ply`/`.spz` clustering** is an experimental in-browser OKLab color grouping heuristic (groups splats by perceptual color and position, not semantic parts).
 - **Preview M2 modules** (`parts.py` `preview_depth_projection_v1` and `spz.py` `scale_proxy_decimation_v1`) run on CPU with unit-tested part lifting and fail-closed DDPL v2 lock bitsets; full [SPEC.md](SPEC.md) §10.2.8/§10.2.9 GPU FlashSplat transmittance×alpha lifting and 16-view projected-area decimation gates (held-out mIoU ≥ 0.75, leakage ≤ 1.5, logo SSIM ≥ 0.97) remain open.
 - **M1 real-capture scale gate** remains open pending a single rights-cleared real sneaker filmed on the printed A4 mat with a ruler-checked 50 mm scale bar.
@@ -142,7 +143,7 @@ just browser             # desktop + mobile Playwright verification (web shell +
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `pnpm --filter @dyedrop/studio dev` | Launch the interactive 3DGS Studio locally on `127.0.0.1:8742`                                                                 |
 | `just check`                        | Run all 13 fast CPU verification phases (lint, format, types, tests, schema freshness, SQL contract fixture, guards, licenses) |
-| `just browser`                      | Build production `@dyedrop/studio` + `@dyedrop/web` and verify desktop/mobile viewports in Playwright                          |
+| `just browser`                      | Build production `@dyedrop/studio` + `@dyedrop/web` and verify the landing page, Studio and Drop mode in Playwright            |
 | `just codegen`                      | Regenerate TypeScript and Pydantic contracts from `packages/schemas/dyedrop.schema.json`                                       |
 | `make dev` / `just integration`     | Optional full local stack (Supabase CLI + MinIO + Next.js web + worker readiness)                                              |
 | `just gpu`                          | Verify CUDA GPU visibility inside the Docker worker container                                                                  |

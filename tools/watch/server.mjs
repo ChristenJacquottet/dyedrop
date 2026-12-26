@@ -1,6 +1,6 @@
 // The watch page: one read-only server that shows local progress and measurements.
 //
-//   node tools/watch/server.mjs [--port 8791] [--bind 127.0.0.1] [--no-demo-build]
+//   node tools/watch/server.mjs [--port 8791] [--bind 127.0.0.1] [--no-demo-build] [--demo-dir DIR]
 //
 //   /               the page (tools/watch/index.html)
 //   /api/state      tasks, branches, events, runs, artifacts, checks, GPU, journals
@@ -29,7 +29,8 @@ const BUILD_DEMO = !args.includes('--no-demo-build');
 const MAIN = mainCheckout();
 const WATCH = watchDir();
 const ARTIFACTS = join(WATCH, 'artifacts');
-const DEMO = join(MAIN, 'apps', 'studio', 'dist');
+// The browser suite passes its own build, so a linked worktree never tests the main checkout's.
+const DEMO = resolve(option('demo-dir', join(MAIN, 'apps', 'studio', 'dist')));
 const PAGE = fileURLToPath(new URL('./index.html', import.meta.url));
 const EVENT_TAIL_BYTES = 4 * 1024 * 1024;
 

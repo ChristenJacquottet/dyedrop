@@ -18,4 +18,4 @@ hatchling==1.33.0
 boto3==1.44.0
 pg8000==1.31.6
 pydantic==2.14.3
-pip-licenses==5.5.5
+pip-licenses==6.0.2

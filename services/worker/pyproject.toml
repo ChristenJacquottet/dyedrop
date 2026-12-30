@@ -23,7 +23,7 @@ dev = [
   "datamodel-code-generator==0.92.0",
   "hatchling==1.33.0",
   "mypy==2.4.1",
-  "pip-licenses==5.5.5",
+  "pip-licenses==6.0.2",
   "pytest>=8",
   "ruff>=0.17",
 ]
